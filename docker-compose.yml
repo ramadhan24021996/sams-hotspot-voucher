@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  hotspot-voucher:
+    build: .
+    container_name: samshospot-voucher
+    ports:
+      - "8880:8880"
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Jakarta
+      - MIKROTIK_HOST=10.21.8.41
+      - MIKROTIK_USER=cnjapiservice
+      - MIKROTIK_PASS=cnjapiservice
+      - MIKROTIK_PORT=10443
+      - MIKROTIK_SSL=false
+      - SECRET_KEY=samshospot-secret-key-2024
+    networks:
+      - host-network
+
+networks:
+  host-network:
+    driver: bridge

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SAMSHOSPOT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body {
+            background-color: #0b0f19;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 168, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(118, 75, 162, 0.08), transparent 25%);
+            min-height: 100vh; color: #fff; overflow: hidden;
+            position: relative;
+        }
+
+        #app-wrapper { width: 100%; height: 100%; position: absolute; top: 0; left: 0; overflow: hidden; }
+        
+        .pip-btn-global {
+            position: absolute; top: 20px; right: 20px; background: rgba(255, 153, 0, 0.1); color: #ff9900;
+            border: 1px solid rgba(255, 153, 0, 0.3); padding: 10px 15px; border-radius: 8px; cursor: pointer;
+            font-size: 14px; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 8px; z-index: 999999;
+        }
+        .pip-btn-global:hover { background: rgba(255, 153, 0, 0.3); box-shadow: 0 0 10px rgba(255, 153, 0, 0.5); }
+        
+        #scale-container {
+            width: 450px; height: 650px; 
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            transform-origin: center center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        /* LOGIN VIEW */
+        #loginView {
+            background: #111827; border-radius: 20px; box-shadow: 0 0 20px rgba(0, 168, 255, 0.2), inset 0 0 0 1px rgba(0, 168, 255, 0.3);
+            width: 90%; max-width: 400px; padding: 40px 30px; text-align: center; position: relative; overflow: hidden;
+            width: 400px; /* Fixed width inside scale container */
+        }
+        #loginView::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(0,168,255,0.1) 0%, transparent 60%); z-index: 0; pointer-events: none;
+        }
+        .login-content { position: relative; z-index: 1; }
+        .logo-icon { width: 60px; height: 60px; background: transparent; border: 2px solid #00a8ff; border-radius: 15px; display: inline-flex; justify-content: center; align-items: center; font-size: 30px; color: #00a8ff; margin-bottom: 15px; box-shadow: 0 0 15px rgba(0, 168, 255, 0.5); }
+        .logo-text { font-size: 24px; font-weight: 700; color: #00a8ff; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; text-shadow: 0 0 10px rgba(0, 168, 255, 0.5); }
+        .logo-subtext { font-size: 12px; color: #8b9bb4; letter-spacing: 1px; margin-bottom: 30px; text-transform: uppercase; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: flex; align-items: center; margin-bottom: 8px; color: #8b9bb4; font-weight: 500; font-size: 12px; letter-spacing: 1px; }
+        .input-group label i { margin-right: 8px; }
+        .input-field input { width: 100%; padding: 15px; background: rgba(15, 23, 42, 0.6); border: 1px solid #1e293b; border-radius: 10px; font-size: 15px; color: #fff; transition: all 0.3s; }
+        .input-field input:focus { outline: none; border-color: #00a8ff; box-shadow: 0 0 15px rgba(0, 168, 255, 0.2); background: rgba(15, 23, 42, 0.9); }
+        .btn-submit { width: 100%; padding: 15px; background: linear-gradient(135deg, #00a8ff 0%, #0076b3 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; margin-top: 10px; box-shadow: 0 5px 15px rgba(0, 168, 255, 0.4); position: relative; z-index: 10; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 168, 255, 0.6); }
+        .error-msg { display: none; background: rgba(255, 51, 102, 0.1); color: #ff3366; border: 1px solid #ff3366; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
+
+        /* DASHBOARD VIEW */
+        #dashboardView {
+            display: none; width: 90%; max-width: 450px; background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(0, 168, 255, 0.3); border-radius: 20px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 20px rgba(0, 168, 255, 0.1); backdrop-filter: blur(15px);
+            width: 450px; /* Fixed width inside scale container */
+        }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-area i { color: #00a8ff; font-size: 24px; }
+        .logo-area span { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-info .crew { background: rgba(0, 168, 255, 0.1); color: #00a8ff; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .logout-btn { background: none; border:none; color: #ff3366; font-size: 14px; transition: text-shadow 0.2s; cursor: pointer; }
+        .logout-btn:hover { text-shadow: 0 0 8px rgba(255, 51, 102, 0.6); }
+
+        .generate-btn { background: linear-gradient(135deg, #00a8ff 0%, #0076b3 100%); color: white; border: none; padding: 18px 30px; font-size: 16px; font-weight: 700; border-radius: 12px; cursor: pointer; width: 100%; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 5px 15px rgba(0, 168, 255, 0.4); letter-spacing: 1px; }
+        .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 168, 255, 0.6); }
+        .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        
+        .voucher-card { background: rgba(15, 23, 42, 0.6); border-radius: 12px; padding: 20px; margin-top: 20px; border: 1px solid rgba(0, 168, 255, 0.2); display: none; }
+        .voucher-card.show { display: block; animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .voucher-info p { margin: 10px 0; font-size: 14px; color: #cbd5e1; display: flex; align-items: center; }
+        .voucher-info strong { color: #fff; width: 100px; display: inline-block; }
+        .voucher-info i { color: #00a8ff; margin-right: 8px; width: 16px; text-align: center; }
+        
+        .qr-container { text-align: center; margin: 20px 0; padding: 15px; background: #fff; border-radius: 10px; display: inline-block; width: 100%; }
+        .qr-container img { max-width: 160px; height: auto; }
+        .qr-container p { font-size: 12px; color: #333; margin-top: 8px; font-weight: 600; }
+        
+        .print-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; width: 100%; margin-top: 15px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); transition: all 0.2s; }
+        .print-btn:hover { box-shadow: 0 6px 15px rgba(16, 185, 129, 0.5); }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 2px solid white; border-radius: 50%; border-top-color: transparent; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        @media print {
+            body { background: white !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; color: black !important; }
+            
+            /* Sembunyikan elemen UI yang tidak perlu dicetak */
+            #loginView, .panel-header, .generate-btn, .print-btn, .pip-btn-global { 
+                display: none !important; 
+            }
+            
+            /* Matikan efek posisi, skala, dan border dari parent */
+            #app-wrapper, #scale-container, #dashboardView {
+                position: static !important;
+                transform: none !important;
+                left: auto !important; top: auto !important;
+                margin: 0 !important; padding: 0 !important;
+                width: auto !important; height: auto !important;
+                display: block !important;
+                overflow: visible !important;
+                background: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+            }
+
+            /* Format Voucher Card untuk thermal 80mm */
+            .voucher-card { 
+                position: static !important; 
+                width: 72mm !important; /* Margin aman dari ujung 80mm */
+                margin: 0 auto !important; /* Posisi di tengah */
+                padding: 0 !important; 
+                border: none !important; 
+                background: white !important; 
+                color: black !important; 
+                box-shadow: none !important;
+                display: block !important;
+                visibility: visible !important;
+            }
+            
+            /* Penyesuaian teks agar rapi dan tidak terpotong */
+            .voucher-info p { 
+                margin: 5px 0 !important; font-size: 13px !important; color: black !important; 
+                display: flex !important; align-items: flex-start !important; flex-wrap: wrap !important;
+                border-bottom: 1px dashed #ccc !important; padding-bottom: 4px !important;
+            }
+            .voucher-info strong { 
+                color: black !important; width: 75px !important; flex-shrink: 0 !important; font-weight: bold !important;
+            }
+            .voucher-info i { color: black !important; margin-right: 5px !important; }
+            
+            /* Penyesuaian letak QR Code */
+            .qr-container { text-align: center !important; margin: 10px 0 0 0 !important; padding: 0 !important; background: white !important; border: none !important; }
+            .qr-container img { max-width: 45mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
+            .qr-container p { font-size: 12px !important; color: black !important; font-weight: bold !important; margin-top: 5px !important; }
+            
+            @page { size: 80mm auto; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-wrapper">
+        <button id="pipBtn" class="pip-btn-global" title="Buka dalam mode Pop-up (Always on Top)">
+            <i class="fas fa-external-link-square-alt"></i> Pop-up Panel
+        </button>
+
+        <div id="scale-container">
+            <!-- LOGIN VIEW -->
+            <div id="loginView">
+                <div class="login-content">
+                    <div class="logo-icon"><i class="fas fa-network-wired"></i></div>
+                    <div class="logo-text">SAMSHOSPOT</div>
+                    <div class="logo-subtext">Hotspot Management System</div>
+                    
+                    <div class="error-msg" id="loginError"><i class="fas fa-exclamation-circle"></i> <span id="errorText"></span></div>
+                    
+                    <form id="loginForm">
+                        <div class="input-group">
+                            <label><i class="far fa-user"></i> NAMA CREW</label>
+                            <div class="input-field">
+                                <input type="text" id="nama_crew" placeholder="Masukkan nama crew..." required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-lock"></i> SANDI CREW</label>
+                            <div class="input-field">
+                                <input type="password" id="sandi_crew" placeholder="........" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit" id="btnMasuk">MASUK</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="dashboardView">
+                <div class="panel-header">
+                    <div class="logo-area">
+                        <i class="fas fa-network-wired"></i> <span>SAMSHOSPOT</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="crew"><i class="far fa-user"></i> <span id="crewNameDisplay">Crew</span></span>
+                        <button id="logoutBtn" class="logout-btn" title="Keluar"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+                
+                <button id="generateBtn" class="generate-btn">
+                    <i class="fas fa-bolt"></i> GENERATE & PRINT VOUCHER
+                </button>
+                
+                <div id="voucherContainer" class="voucher-card"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const errorText = document.getElementById('errorText');
+        const loginView = document.getElementById('loginView');
+        const dashboardView = document.getElementById('dashboardView');
+        const crewNameDisplay = document.getElementById('crewNameDisplay');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const btnMasuk = document.getElementById('btnMasuk');
+        const generateBtn = document.getElementById('generateBtn');
+        const voucherContainer = document.getElementById('voucherContainer');
+        const pipBtn = document.getElementById('pipBtn');
+        const appWrapper = document.getElementById('app-wrapper');
+        const scaleContainer = document.getElementById('scale-container');
+        
+        const namaCrewInput = document.getElementById('nama_crew');
+        const sandiCrewInput = document.getElementById('sandi_crew');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            btnMasuk.innerHTML = '<span class="loading" style="width:15px;height:15px;border-width:2px;"></span>';
+            btnMasuk.disabled = true;
+
+            const nama_crew = namaCrewInput.value;
+            const sandi_crew = sandiCrewInput.value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nama_crew, sandi_crew })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    crewNameDisplay.innerText = data.nama_crew;
+                    loginView.style.display = 'none';
+                    dashboardView.style.display = 'block';
+                    loginError.style.display = 'none';
+                } else {
+                    loginError.style.display = 'block';
+                    errorText.innerText = data.error;
+                }
+            } catch (err) {
+                loginError.style.display = 'block';
+                errorText.innerText = "Terjadi kesalahan jaringan!";
+            } finally {
+                btnMasuk.innerHTML = 'MASUK';
+                btnMasuk.disabled = false;
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            await fetch('/api/logout', { method: 'POST' });
+            sandiCrewInput.value = '';
+            voucherContainer.classList.remove('show');
+            dashboardView.style.display = 'none';
+            loginView.style.display = 'block';
+        });
+
+        generateBtn.addEventListener('click', async () => {
+            generateBtn.disabled = true; generateBtn.innerHTML = '<span class="loading"></span> MEMPROSES...';
+            try {
+                const response = await fetch('/api/create_voucher', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+                const data = await response.json();
+                if (data.success) {
+                    const v = data.voucher;
+                    voucherContainer.innerHTML = `
+                        <div class="voucher-info">
+                            <p><strong><i class="far fa-user"></i> Username</strong> : ${v.username}</p>
+                            <p><strong><i class="fas fa-lock"></i> Password</strong> : ${v.password}</p>
+                            <p><strong><i class="far fa-clock"></i> Berlaku</strong> : ${v.start_time} - ${v.end_time} (${v.validity})</p>
+                            <p><strong><i class="fas fa-wifi"></i> SSID</strong> : ${v.ssid}</p>
+                        </div>
+                        <div class="qr-container"><img src="${v.qr_code}" alt="QR Code"><p style="font-size: 13px;">Scan untuk Auto-Login</p></div>
+                        <button class="print-btn" onclick="window.print()"><i class="fas fa-print"></i> CETAK VOUCHER</button>
+                    `;
+                    voucherContainer.classList.add('show');
+                    setTimeout(() => { window.print(); }, 500);
+                } else { alert('Gagal: ' + data.error); }
+            } catch (error) { alert('Terjadi kesalahan jaringan: ' + error.message); } 
+            finally { generateBtn.disabled = false; generateBtn.innerHTML = '<i class="fas fa-bolt"></i> GENERATE & PRINT VOUCHER'; }
+        });
+
+        pipBtn.addEventListener('click', async () => {
+            if (!('documentPictureInPicture' in window)) {
+                alert('Browser Chrome Anda tidak mendukung fitur Pop-up (PiP).');
+                return;
+            }
+            try {
+                const pipWindow = await documentPictureInPicture.requestWindow({ width: 450, height: 650 });
+                pipWindow.document.body.append(scaleContainer);
+
+                [...document.styleSheets].forEach((styleSheet) => {
+                    try {
+                        const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
+                        const style = document.createElement('style'); style.textContent = cssRules;
+                        pipWindow.document.head.appendChild(style);
+                    } catch (e) {
+                        const link = document.createElement('link');
+                        link.rel = 'stylesheet'; link.type = styleSheet.type; link.media = styleSheet.media; link.href = styleSheet.href;
+                        pipWindow.document.head.appendChild(link);
+                    }
+                });
+
+                pipWindow.document.body.style.backgroundColor = '#0b0f19';
+                pipWindow.document.body.style.margin = '0';
+                pipWindow.document.body.style.overflow = 'hidden';
+                pipWindow.document.body.style.position = 'relative'; // Super penting agar posisi absolute anak berfungsi!
+                pipBtn.style.display = 'none';
+
+                const updateScale = () => {
+                    const w = pipWindow.innerWidth;
+                    const h = pipWindow.innerHeight;
+                    const scaleX = w / 450;
+                    const scaleY = h / 650;
+                    const scale = Math.min(scaleX, scaleY, 1.2);
+                    // Gunakan translate(-50%, -50%) bersama scale agar titik tengahnya tepat di 50% layar
+                    scaleContainer.style.transform = `translate(-50%, -50%) scale(${scale})`;
+                };
+
+                pipWindow.addEventListener('resize', updateScale);
+                updateScale();
+
+                pipWindow.addEventListener("pagehide", (event) => {
+                    pipBtn.style.display = 'flex';
+                    scaleContainer.style.transform = 'translate(-50%, -50%) scale(1)';
+                    appWrapper.appendChild(scaleContainer);
+                });
+            } catch (error) {
+                console.error(error);
+                alert('Gagal membuka mode Pop-up: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
